@@ -235,6 +235,9 @@ export function getOriginFromArgs<
 			database: decodeURIComponent(url.pathname.replace("/", "")),
 			user: decodeURIComponent(url.username),
 			password: decodeURIComponent(url.password),
+			postgres_options: url.protocol.startsWith("postgres")
+				? (url.searchParams.get("options") ?? undefined)
+				: undefined,
 		} as OriginConfig;
 	}
 

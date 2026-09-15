@@ -287,6 +287,43 @@ describe("hyperdrive commands", () => {
 		`);
 	});
 
+	it("should pass PostgreSQL options from a connection string", async ({
+		expect,
+	}) => {
+		const reqProm = mockHyperdriveCreate();
+		await runWrangler(
+			"hyperdrive create test123 --connection-string='postgresql://test:password@example.com:5432/postgres?sslmode=verify-full&sslrootcert=system&options=-c%20__neki.target%3DREPLICA'"
+		);
+
+		await expect(reqProm).resolves.toMatchInlineSnapshot(`
+			{
+			  "name": "test123",
+			  "origin": {
+			    "database": "postgres",
+			    "host": "example.com",
+			    "password": "password",
+			    "port": 5432,
+			    "postgres_options": "-c __neki.target=REPLICA",
+			    "scheme": "postgresql",
+			    "user": "test",
+			  },
+			}
+		`);
+	});
+
+	it("should not pass options from a MySQL connection string", async ({
+		expect,
+	}) => {
+		const reqProm = mockHyperdriveCreate();
+		await runWrangler(
+			"hyperdrive create test123 --connection-string='mysql://test:password@example.com:3306/mysql?options=ignored'"
+		);
+
+		await expect(reqProm).resolves.not.toHaveProperty(
+			"origin.postgres_options"
+		);
+	});
+
 	it("should not include remote option in hyperdrive config output (hyperdrive does not support remote bindings)", async ({
 		expect,
 	}) => {

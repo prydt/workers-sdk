@@ -15,6 +15,7 @@ export type OriginDatabase = {
 	scheme: string;
 	database: string;
 	user: string;
+	postgres_options?: string;
 
 	// ensure password not set, must use OriginCommonWithSecrets
 	password?: never;
